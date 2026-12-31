@@ -1,5 +1,5 @@
-const C='kashier-v16';
-const ASSETS=['/','/index.html','/logo.png','/manifest.webmanifest','/icon-192.png','/icon-512.png','/icon-mask.png'];
+const C='kashier-v18';
+const ASSETS=['/','/index.html','/dashboard.html','/logo.png','/manifest.webmanifest','/icon-192.png','/icon-512.png','/icon-mask.png'];
 self.addEventListener('install',e=>{
   e.waitUntil(caches.open(C).then(c=>c.addAll(ASSETS)).then(()=>self.skipWaiting()).catch(()=>self.skipWaiting()));
 });
@@ -12,9 +12,10 @@ self.addEventListener('fetch',e=>{
   const url=new URL(req.url);
   if(url.origin!==self.location.origin) return;
   if(req.mode==='navigate'){
+    const key=url.pathname==='/'?'/index.html':url.pathname;
     e.respondWith(
-      fetch(req).then(r=>{const cp=r.clone();caches.open(C).then(c=>c.put('/index.html',cp));return r;})
-        .catch(()=>caches.match('/index.html').then(h=>h||caches.match('/')))
+      fetch(req).then(r=>{const cp=r.clone();caches.open(C).then(c=>c.put(key,cp));return r;})
+        .catch(()=>caches.match(key).then(h=>h||caches.match('/index.html')).then(h=>h||caches.match('/')))
     );
     return;
   }
