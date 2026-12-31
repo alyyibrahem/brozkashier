@@ -192,6 +192,53 @@ html.unlocked #lock{display:none}
 .warnbox p{color:var(--bad);font-weight:700;font-size:13px;margin:0 0 10px}
 .warnbox button{width:100%;height:46px;border-radius:12px;background:var(--bad);color:#fff;font-weight:800;margin-bottom:8px}
 .warnbox button.no{background:var(--card);color:var(--ink);border:1px solid var(--line);margin:0}
+/* ---------- dashboard ---------- */
+.kpi{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.kpi .stat{padding:13px 14px}
+.kpi .stat b{font-size:21px;letter-spacing:-.4px;display:block;margin-bottom:2px}
+.kpi .stat small{display:block;font-size:11px;color:var(--mut);font-weight:700}
+.dchart{display:flex;align-items:flex-end;gap:3px;height:104px;margin-top:10px}
+.dbar{flex:1;display:flex;align-items:flex-end;height:100%}
+.dbar i{display:block;width:100%;background:var(--line);border-radius:4px 4px 0 0;min-height:3px}
+.dbar i.hi{background:linear-gradient(180deg,var(--brand),var(--brand2))}
+.rank{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:9px}
+.rank li{display:flex;align-items:center;gap:10px;font-size:13.5px}
+.rank .n{width:22px;height:22px;border-radius:8px;background:var(--soft);color:var(--brand2);font-weight:900;font-size:12px;display:grid;place-items:center;flex:0 0 auto}
+.rank .nm{flex:1;min-width:0;font-weight:700}
+.rank .nm span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rank .v{color:var(--mut);font-weight:800;font-size:12.5px;white-space:nowrap}
+.barline{height:6px;border-radius:99px;background:var(--line);overflow:hidden;margin-top:5px}
+.barline i{display:block;height:100%;background:var(--brand);border-radius:99px}
+.exports{display:flex;gap:8px;margin:10px 0 0}
+.exports button{flex:1;height:48px;border-radius:14px;background:var(--soft);color:var(--brand2);font-weight:800;font-size:13px}
+.exports button:active{transform:scale(.985)}
+.delta{font-size:11.5px;font-weight:800}
+.delta.up{color:#1B7F5B}
+.delta.down{color:var(--bad)}
+
+/* ---------- polish ---------- */
+:root{--ease:cubic-bezier(.2,.8,.25,1)}
+body{background:linear-gradient(180deg,#FAF8F4 0,#F5F3EE 260px) fixed}
+.brand h1{letter-spacing:.3px}
+.stat b,.totalrow b,.cprice,.iprice b,.kv b,.todayline,.rank .v,.kpi .stat b{font-variant-numeric:tabular-nums}
+.stat b{font-size:22px;line-height:1.2}
+.btn-main,.btn-scan,.pay button,.btn-ghost,.btn-soft,.fab,.sizes button,.qty button,.keypad button,.del,nav.tabs button{transition:transform .12s var(--ease),background .15s,border-color .15s,color .15s,box-shadow .2s}
+.btn-main:active,.btn-scan:active,.fab:active,.btn-ghost:active,.btn-soft:active{transform:scale(.985)}
+.qty button{width:40px;height:40px}
+.qty span{min-width:30px;font-size:15px}
+.del{width:34px;height:34px}
+.pay button{height:50px}
+.sizes button{min-height:40px;padding:9px 14px}
+.quick button{padding:9px 15px}
+.keypad button{height:60px;border-radius:16px;font-size:23px}
+.crow,.item{transition:box-shadow .2s var(--ease),transform .2s var(--ease)}
+.crow:active,.item:active{transform:scale(.995)}
+@keyframes rowin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.cart .crow.fresh{animation:rowin .26s var(--ease) both}
+@keyframes pop{0%{transform:scale(1)}45%{transform:scale(1.06)}100%{transform:scale(1)}}
+.totalrow b.bump{animation:pop .22s var(--ease)}
+.sheet{animation:up .26s var(--ease)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
@@ -282,6 +329,56 @@ html.unlocked #lock{display:none}
     <div style="height:24px"></div>
   </section>
 
+  <!-- ============ داشبورد ============ -->
+  <section id="view-dash" class="view">
+    <div class="top"><div class="brand"><div class="logo"><img src="/logo.png" alt="BROZ KASHIER"></div><div><h1 class="brandName">BROZ KASHIER</h1><p id="dashSub">الداشبورد</p></div></div></div>
+    <div class="kpi">
+      <div class="stat"><span>إيراد النهاردة</span><b id="dRevToday">0</b><small id="dBillsToday"></small></div>
+      <div class="stat gold"><span>ربح النهاردة</span><b id="dProfToday">0</b><small id="dMargin">—</small></div>
+      <div class="stat"><span>إيراد الشهر</span><b id="dRevMonth">0</b><small id="dBillsMonth"></small></div>
+      <div class="stat gold"><span>ربح الشهر</span><b id="dProfMonth">0</b><small>بعد تكلفة القطع</small></div>
+    </div>
+    <div class="card" style="margin-top:10px">
+      <div class="sect" style="margin:0 0 2px"><h2>آخر ٣٠ يوم</h2><span class="small mut" id="dChartSum"></span></div>
+      <div class="dchart" id="dChart"></div>
+    </div>
+    <div class="card">
+      <div class="sect" style="margin:0 0 8px"><h2>الأسبوع ده مقابل اللي فات</h2></div>
+      <div class="kv"><span>الإيراد</span><b><span id="dWeekRev">0</span> <span class="delta" id="dWeekRevC"></span></b></div>
+      <div class="kv"><span>الربح</span><b><span id="dWeekProf">0</span> <span class="delta" id="dWeekProfC"></span></b></div>
+      <div class="kv"><span>عدد الفواتير</span><b><span id="dWeekBills">0</span> <span class="delta" id="dWeekBillsC"></span></b></div>
+    </div>
+    <div class="card">
+      <div class="sect" style="margin:0 0 8px"><h2>أكتر ٥ قطع بتبيع</h2><span class="small mut">٣٠ يوم</span></div>
+      <ul class="rank" id="dTop"></ul>
+    </div>
+    <div class="card">
+      <div class="sect" style="margin:0 0 8px"><h2>واقف في المخزون</h2><span class="small mut">مفيش مبيعات</span></div>
+      <ul class="rank" id="dStuck"></ul>
+    </div>
+    <div class="card">
+      <div class="sect" style="margin:0 0 8px"><h2>قيمة المخزون</h2></div>
+      <div class="kv"><span>بالتكلفة</span><b id="dStockCost">0</b></div>
+      <div class="kv"><span>بسعر البيع</span><b id="dStockSell">0</b></div>
+      <div class="kv"><span>الربح المتوقع لو اتباع كله</span><b id="dStockPot">0</b></div>
+    </div>
+    <div class="card">
+      <div class="sect" style="margin:0 0 8px"><h2>المقاسات والألوان</h2><span class="small mut">٣٠ يوم</span></div>
+      <ul class="rank" id="dSizes"></ul>
+      <div style="height:8px"></div>
+      <ul class="rank" id="dColors"></ul>
+    </div>
+    <div class="card">
+      <div class="sect" style="margin:0 0 8px"><h2>قربت تخلص</h2><span class="small mut" id="dLowCount"></span></div>
+      <ul class="rank" id="dLow"></ul>
+    </div>
+    <div class="exports">
+      <button id="dCsvSales">تصدير المبيعات CSV</button>
+      <button id="dCsvStock">تصدير المخزون CSV</button>
+    </div>
+    <div style="height:24px"></div>
+  </section>
+
   <!-- ============ إعدادات ============ -->
   <section id="view-settings" class="view">
     <div class="top"><div class="brand"><div class="logo"><img src="/logo.png" alt="BROZ KASHIER"></div><div><h1 class="brandName">BROZ KASHIER</h1><p>الإعدادات</p></div></div></div>
@@ -343,6 +440,10 @@ html.unlocked #lock{display:none}
   <button data-tab="report">
     <svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>
     التقرير
+  </button>
+  <button data-tab="dash">
+    <svg viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M7 15l4-5 3 3 5-7"/></svg>
+    الداشبورد
   </button>
   <button data-tab="settings">
     <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-1.8-.3 1.6 1.6 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1A1.6 1.6 0 0 0 9 19.4a1.6 1.6 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.6 1.6 0 0 0 .3-1.8 1.6 1.6 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1A1.6 1.6 0 0 0 4.6 9a1.6 1.6 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.6 1.6 0 0 0 1.8.3H9a1.6 1.6 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 1 1.5 1.6 1.6 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0-.3 1.8V9a1.6 1.6 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1z"/></svg>
@@ -478,6 +579,7 @@ function go(tab){
   $('#fabAdd').classList.toggle('hidden',tab!=='stock');
   if(tab==='sell') setTimeout(()=>$('#codeInput').focus(),60);
   if(tab==='report') renderReport();
+  if(tab==='dash') renderDash();
   if(tab==='stock') renderStock();
   window.scrollTo(0,0);
 }
@@ -491,7 +593,7 @@ function renderAll(){
   $('#setShop').value=S.settings.shop||'';
   $('#setCur').value=S.settings.cur||'';
   $('#setLow').value=S.settings.low;
-  renderCart(); renderStock(); renderReport();
+  renderCart(); renderStock(); renderReport(); renderDash();
   const tk=dayKey(Date.now()), tS=S.sales.filter(x=>dayKey(x.at)===tk);
   const tRev=tS.reduce((a,x)=>a+num(x.total),0);
   const tPieces=tS.reduce((a,x)=>a+x.lines.reduce((b,l)=>b+l.qty,0),0);
@@ -522,7 +624,7 @@ function renderCart(){
     list.innerHTML=''; $('#cartEmpty').classList.remove('hidden');
   }else{
     $('#cartEmpty').classList.add('hidden');
-    list.innerHTML=S.cart.map((l,i)=>`<li class="crow" data-i="${i}">
+    list.innerHTML=S.cart.map((l,i)=>`<li class="crow${l.itemId===S._fresh?' fresh':''}" data-i="${i}">
       <div class="cmain"><div class="cname">${esc(l.name)}</div>
       <div class="cmeta">${esc([l.size,l.color].filter(Boolean).join(' · ')||'—')}</div></div>
       <div class="qty"><button data-act="plus" aria-label="زود">+</button><span>${l.qty}</span><button data-act="minus" aria-label="ناقص">−</button></div>
@@ -563,6 +665,7 @@ function addLine(item,qty){
   }
   saveCart(); renderCart();
   toast(item.name+' اتضافت');
+  S._fresh=item.id; renderCart(); setTimeout(()=>{S._fresh=null;},450);
   const ci=$('#codeInput'); ci.value=''; ci.focus();
 }
 function addByCode(raw){
@@ -619,7 +722,7 @@ $('#btnCheckout').addEventListener('click',async()=>{
     if(num(it.qty)<l.qty) return toast('الكمية مش متاحة: '+it.name);
   }
   const sale={id:uid(),no:S.settings.nextNo||1001,at:Date.now(),
-    lines:S.cart.map(l=>({itemId:l.itemId,code:l.code,name:l.name,size:l.size,color:l.color,price:num(l.price),qty:l.qty})),
+    lines:S.cart.map(l=>({itemId:l.itemId,code:l.code,name:l.name,size:l.size,color:l.color,price:num(l.price),qty:l.qty,cost:num((S.items.find(x=>x.id===l.itemId)||{}).cost)})),
     sub:t.sub,disc:t.disc,total:t.total,pay:S.pay,phone:''};
   try{
     for(const l of S.cart){
@@ -850,6 +953,116 @@ function renderReport(){
   $$('#repSales .item').forEach(el=>el.addEventListener('click',()=>{
     const s=S.sales.find(x=>x.id===el.dataset.id); if(s) saleSheet(s); }));
 }
+
+/* ---------- dashboard ---------- */
+const D0=ts=>{const x=new Date(ts);x.setHours(0,0,0,0);return x.getTime();};
+const saleCost=s=>s.lines.reduce((a,l)=>{
+  const it=S.items.find(i=>i.id===l.itemId);
+  const c=(l.cost!=null)?num(l.cost):num(it&&it.cost);
+  return a+c*num(l.qty);
+},0);
+function rankRows(rows,unit){
+  if(!rows.length) return '<li class="mut small">مفيش بيانات لسه</li>';
+  const max=Math.max.apply(null,rows.map(r=>r[1]))||1;
+  return rows.map((r,i)=>`<li><span class="n">${i+1}</span><div class="nm"><span>${esc(r[0])}</span><div class="barline"><i style="width:${Math.round(r[1]/max*100)}%"></i></div></div><span class="v">${r[1]}${unit||''}</span></li>`).join('');
+}
+function csvDownload(name,rows){
+  const csv=rows.map(r=>r.map(c=>{const s=String(c==null?'':c);return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;}).join(',')).join('\r\n');
+  const blob=new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob); a.download=name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+  toast('اتنزل: '+name);
+}
+function renderDash(){
+  const now=Date.now(), d0=D0(now), d1=d0+864e5;
+  const m0=(()=>{const x=new Date();x.setDate(1);x.setHours(0,0,0,0);return x.getTime();})();
+  const tS=S.sales.filter(s=>s.at>=d0&&s.at<d1), mS=S.sales.filter(s=>s.at>=m0);
+  const rev=a=>a.reduce((x,s)=>x+num(s.total),0);
+  const prof=a=>a.reduce((x,s)=>x+num(s.total)-saleCost(s),0);
+  $('#dRevToday').textContent=money(rev(tS));
+  $('#dBillsToday').textContent=billWord(tS.length);
+  $('#dProfToday').textContent=money(prof(tS));
+  $('#dRevMonth').textContent=money(rev(mS));
+  $('#dBillsMonth').textContent=billWord(mS.length);
+  $('#dProfMonth').textContent=money(prof(mS));
+  $('#dMargin').textContent=rev(mS)>0?('هامش '+Math.round(prof(mS)/rev(mS)*100)+'%'):'—';
+  $('#dashSub').textContent='الداشبورد · '+fmtDate(now);
+
+  /* 30-day chart */
+  const days=[]; for(let i=29;i>=0;i--){const x=new Date(d0);x.setDate(x.getDate()-i);days.push(x);}
+  const vals=days.map(x=>{const k=dayKey(x.getTime());return rev(S.sales.filter(s=>dayKey(s.at)===k));});
+  const max=Math.max.apply(null,vals.concat([1]));
+  $('#dChart').innerHTML=days.map((x,i)=>`<div class="dbar" title="${fmtDate(x.getTime())} — ${money(vals[i])}"><i class="${vals[i]?'hi':''}" style="height:${Math.max(3,Math.round(vals[i]/max*100))}%"></i></div>`).join('');
+  $('#dChartSum').textContent=money(vals.reduce((a,b)=>a+b,0));
+
+  /* week over week */
+  const w0=D0(now-6*864e5), p0=w0-7*864e5;
+  const thisW=S.sales.filter(s=>s.at>=w0&&s.at<d1), prevW=S.sales.filter(s=>s.at>=p0&&s.at<w0);
+  function cmp(a,b,isMoney,el){
+    const txt=isMoney?money(a):String(a);
+    if(!b){ el.textContent=''; el.className='delta'; return txt; }
+    const d=Math.round((a-b)/b*100);
+    el.textContent=(d>=0?'▲ +':'▼ ')+d+'%';
+    el.className='delta '+(d>=0?'up':'down');
+    return txt;
+  }
+  $('#dWeekRev').textContent=cmp(rev(thisW),rev(prevW),true,$('#dWeekRevC'));
+  $('#dWeekProf').textContent=cmp(prof(thisW),prof(prevW),true,$('#dWeekProfC'));
+  $('#dWeekBills').textContent=cmp(thisW.length,prevW.length,false,$('#dWeekBillsC'));
+
+  /* items */
+  const since=now-30*864e5;
+  const soldQ={}, soldRev={};
+  S.sales.filter(s=>s.at>=since).forEach(s=>s.lines.forEach(l=>{
+    const k=l.name+(l.size?' · '+l.size:'')+(l.color?' · '+l.color:'');
+    soldQ[k]=(soldQ[k]||0)+num(l.qty);
+    soldRev[k]=(soldRev[k]||0)+num(l.price)*num(l.qty);
+  }));
+  const top=Object.entries(soldQ).sort((a,b)=>b[1]-a[1]).slice(0,5);
+  $('#dTop').innerHTML=rankRows(top,' قطعة');
+  const soldIds={}; S.sales.filter(s=>s.at>=since).forEach(s=>s.lines.forEach(l=>{soldIds[l.itemId]=(soldIds[l.itemId]||0)+num(l.qty);}));
+  const stuck=S.items.filter(i=>num(i.qty)>0&&!soldIds[i.id]).sort((a,b)=>num(b.qty)-num(a.qty)).slice(0,5)
+    .map(i=>[i.name+(i.size?' · '+i.size:'')+(i.color?' · '+i.color:''),num(i.qty)]);
+  $('#dStuck').innerHTML=stuck.length?rankRows(stuck,' في المخزن'):'<li class="mut small">كل حاجة بتتحرك — مفيش قطع واقفة</li>';
+
+  /* stock value */
+  const sc=S.items.reduce((a,i)=>a+num(i.qty)*num(i.cost),0);
+  const ss=S.items.reduce((a,i)=>a+num(i.qty)*num(i.price),0);
+  $('#dStockCost').textContent=money(sc);
+  $('#dStockSell').textContent=money(ss);
+  $('#dStockPot').textContent=money(ss-sc);
+
+  /* sizes + colors */
+  const byS={},byC={};
+  S.sales.filter(s=>s.at>=since).forEach(s=>s.lines.forEach(l=>{
+    if(l.size) byS[l.size]=(byS[l.size]||0)+num(l.qty);
+    if(l.color) byC[l.color]=(byC[l.color]||0)+num(l.qty);
+  }));
+  $('#dSizes').innerHTML=rankRows(Object.entries(byS).sort((a,b)=>b[1]-a[1]).slice(0,5),' قطعة');
+  $('#dColors').innerHTML=rankRows(Object.entries(byC).sort((a,b)=>b[1]-a[1]).slice(0,5),' قطعة');
+
+  /* low stock */
+  const low=S.items.filter(i=>num(i.qty)<=num(i.low==null?S.settings.low:i.low)).sort((a,b)=>num(a.qty)-num(b.qty));
+  $('#dLowCount').textContent=low.length?low.length+' قطعة':'';
+  $('#dLow').innerHTML=low.length?low.slice(0,6).map(i=>`<li><span class="n">!</span><div class="nm"><span>${esc(i.name)}</span></div><span class="v" style="color:${num(i.qty)<=0?'var(--bad)':'var(--warn)'}">${num(i.qty)<=0?'خلص':'باقي '+num(i.qty)}</span></li>`).join(''):'<li class="mut small">المخزون تمام</li>';
+}
+$('#dCsvSales').addEventListener('click',()=>{
+  const since=Date.now()-30*864e5;
+  const rows=[['التاريخ','الوقت','رقم الفاتورة','القطعة','المقاس','اللون','الكمية','سعر البيع','الإجمالي','التكلفة','الدفع']];
+  S.sales.filter(s=>s.at>=since).slice().reverse().forEach(s=>s.lines.forEach(l=>{
+    const it=S.items.find(i=>i.id===l.itemId);
+    const c=(l.cost!=null)?num(l.cost):num(it&&it.cost);
+    rows.push([fmtDate(s.at),fmtTime(s.at),s.no,l.name,l.size||'',l.color||'',num(l.qty),num(l.price),num(l.price)*num(l.qty),c*num(l.qty),s.pay==='wallet'?'محفظة':'كاش']);
+  }));
+  csvDownload('brozkashier-sales-'+dayKey(Date.now())+'.csv',rows);
+});
+$('#dCsvStock').addEventListener('click',()=>{
+  const rows=[['الكود','القطعة','المقاس','اللون','الكمية','التكلفة','سعر البيع','قيمة البيع']];
+  S.items.forEach(i=>rows.push([i.code||'',i.name||'',i.size||'',i.color||'',num(i.qty),num(i.cost),num(i.price),num(i.qty)*num(i.price)]));
+  csvDownload('brozkashier-stock-'+dayKey(Date.now())+'.csv',rows);
+});
 
 /* ---------- settings ---------- */
 $('#btnSaveSet').addEventListener('click',async()=>{
