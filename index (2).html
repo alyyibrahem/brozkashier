@@ -12,6 +12,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="BROZ KASHIER">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
+<script>if(location.protocol==='http:'&&!/^(localhost|127\.)/.test(location.hostname)){location.replace('https://'+location.hostname+location.pathname+location.search);}</script>
 <script>try{if(localStorage.getItem('kz_unlocked')==='1')document.documentElement.classList.add('unlocked')}catch(e){}</script>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -84,7 +85,7 @@ h2{font-size:19px}
 .del{width:30px;height:30px;border-radius:9px;color:var(--bad);display:grid;place-items:center;font-size:17px;background:var(--badbg)}
 
 /* sticky foot */
-.foot{position:fixed;right:0;left:0;bottom:calc(var(--nav) + env(safe-area-inset-bottom));background:rgba(245,243,238,.96);backdrop-filter:blur(8px);border-top:1px solid var(--line);padding:10px 14px 12px;z-index:20}
+.foot{position:fixed;right:0;left:0;bottom:calc(var(--nav) + env(safe-area-inset-bottom));background:#F5F3EE;border-top:1px solid var(--line);padding:10px 14px 12px;z-index:20}
 .footin{max-width:640px;margin:0 auto}
 .sumline{display:flex;align-items:center;justify-content:space-between;font-size:13px;color:var(--mut);margin-bottom:6px}
 .totalrow{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:10px}
@@ -102,12 +103,14 @@ h2{font-size:19px}
 .btn-soft{height:48px;border-radius:14px;background:var(--soft);color:var(--brand2);font-weight:800;padding:0 16px;display:flex;align-items:center;justify-content:center;gap:8px}
 
 /* nav */
-nav.tabs{position:fixed;right:0;left:0;bottom:0;height:calc(var(--nav) + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom);background:rgba(255,255,255,.98);border-top:1px solid var(--line);display:flex;z-index:30}
-nav.tabs button{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11px;font-weight:700;color:var(--mut)}
+nav.tabs{position:fixed;right:0;left:0;bottom:0;height:calc(var(--nav) + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom);background:#FFFFFF;border-top:1px solid var(--line);box-shadow:0 -6px 18px rgba(20,24,29,.06);display:flex;justify-content:center;z-index:30}
+nav.tabs button{position:relative;flex:1 1 0;max-width:132px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:10.5px;font-weight:700;color:var(--mut);white-space:nowrap;padding:7px 2px 5px}
+nav.tabs button.on{color:var(--brand);font-weight:800}
+nav.tabs button.on::before{content:"";position:absolute;top:0;left:50%;transform:translateX(-50%);width:26px;height:3px;border-radius:0 0 4px 4px;background:var(--brand)}
 nav.tabs button svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 nav.tabs button.on{color:var(--brand)}
 nav.tabs button.on svg{stroke-width:2.3}
-.badge{position:absolute;transform:translate(16px,-14px);background:var(--bad);color:#fff;font-size:10px;font-weight:800;min-width:16px;height:16px;border-radius:8px;display:grid;place-items:center;padding:0 4px}
+.badge{position:absolute;top:6px;right:calc(50% - 20px);background:var(--bad);color:#fff;font-size:10px;font-weight:800;min-width:16px;height:16px;border-radius:8px;display:grid;place-items:center;padding:0 4px}
 
 /* cards & lists */
 .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px;box-shadow:var(--shadow);margin-bottom:10px}
@@ -216,6 +219,10 @@ html.unlocked #lock{display:none}
 .delta.up{color:#1B7F5B}
 .delta.down{color:var(--bad)}
 
+.mrow{cursor:pointer}
+.mrow:active{opacity:.72}
+.sect .linkbtn{font-size:12.5px;font-weight:800;color:var(--brand2);text-decoration:none;background:var(--soft);padding:5px 11px;border-radius:999px}
+.rank .nm .tiny{margin-top:2px}
 /* ---------- polish ---------- */
 :root{--ease:cubic-bezier(.2,.8,.25,1)}
 body{background:linear-gradient(180deg,#FAF8F4 0,#F5F3EE 260px) fixed}
@@ -372,6 +379,19 @@ body{background:linear-gradient(180deg,#FAF8F4 0,#F5F3EE 260px) fixed}
       <div class="sect" style="margin:0 0 8px"><h2>قربت تخلص</h2><span class="small mut" id="dLowCount"></span></div>
       <ul class="rank" id="dLow"></ul>
     </div>
+    <div class="card">
+      <div class="sect" style="margin:0 0 8px"><h2>رأس المال والشركاء</h2><button class="linkbtn" id="dEditPartners" style="padding:4px 0">تعديل</button></div>
+      <div class="kv"><span>رأس المال الكلي</span><b id="dCapTotal">0</b></div>
+      <ul class="rank" id="dPartners" style="margin-top:10px"></ul>
+    </div>
+    <div class="card">
+      <div class="sect" style="margin:0 0 8px"><h2>أرباح الشهور</h2><span class="small mut">اضغط شهر للتفاصيل</span></div>
+      <ul class="rank" id="dMonths"></ul>
+    </div>
+    <div class="card">
+      <div class="sect" style="margin:0 0 8px"><h2>مصاريف الشهر</h2><button class="linkbtn" id="dAddExp" style="padding:4px 0">+ مصروف</button></div>
+      <ul class="rank" id="dExpenses"></ul>
+    </div>
     <div class="exports">
       <button id="dCsvSales">تصدير المبيعات CSV</button>
       <button id="dCsvStock">تصدير المخزون CSV</button>
@@ -490,7 +510,7 @@ const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;'
 const num=n=>Math.round((Number(n)||0)*100)/100;
 const money=n=>num(n).toLocaleString('en-US',{maximumFractionDigits:2})+' '+(S.settings.cur||'ج.م');
 const DEF={shop:'BROZ KASHIER',cur:'ج.م',low:3,nextNo:1001};
-const S={items:[],sales:[],settings:Object.assign({},DEF),cart:[],pay:'cash',tab:'sell',q:'',installEvt:null,lastExport:0};
+const S={items:[],sales:[],settings:Object.assign({},DEF),cart:[],pay:'cash',tab:'sell',q:'',installEvt:null,lastExport:0,expenses:[],closes:{}};
 
 const dayKey=ts=>{const d=new Date(ts);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
 const fmtTime=ts=>{const d=new Date(ts);let h=d.getHours();const ap=h>=12?'م':'ص';h=h%12||12;return h+':'+String(d.getMinutes()).padStart(2,'0')+' '+ap;};
@@ -563,6 +583,9 @@ async function boot(){
     if(cart&&cart.v) S.cart=cart.v;
     const le=await dbGet('meta','lastExport');
     S.lastExport=(le&&le.v)||0;
+    const [ex0,cl0]=await Promise.all([dbGet('meta','expenses'),dbGet('meta','closes')]);
+    S.expenses=(ex0&&Array.isArray(ex0.v))?ex0.v:[];
+    S.closes=(cl0&&cl0.v)?cl0.v:{};
     askPersist();
   }catch(e){ console.error(e); toast('مشكلة في فتح البيانات'); }
   renderAll();
@@ -1047,6 +1070,7 @@ function renderDash(){
   const low=S.items.filter(i=>num(i.qty)<=num(i.low==null?S.settings.low:i.low)).sort((a,b)=>num(a.qty)-num(b.qty));
   $('#dLowCount').textContent=low.length?low.length+' قطعة':'';
   $('#dLow').innerHTML=low.length?low.slice(0,6).map(i=>`<li><span class="n">!</span><div class="nm"><span>${esc(i.name)}</span></div><span class="v" style="color:${num(i.qty)<=0?'var(--bad)':'var(--warn)'}">${num(i.qty)<=0?'خلص':'باقي '+num(i.qty)}</span></li>`).join(''):'<li class="mut small">المخزون تمام</li>';
+  renderPartners(); renderMonths(); renderExpenses();
 }
 $('#dCsvSales').addEventListener('click',()=>{
   const since=Date.now()-30*864e5;
@@ -1063,6 +1087,127 @@ $('#dCsvStock').addEventListener('click',()=>{
   S.items.forEach(i=>rows.push([i.code||'',i.name||'',i.size||'',i.color||'',num(i.qty),num(i.cost),num(i.price),num(i.qty)*num(i.price)]));
   csvDownload('brozkashier-stock-'+dayKey(Date.now())+'.csv',rows);
 });
+
+
+/* ---------- partners, capital, monthly close ---------- */
+const P_DEF=[{name:'الشريك الأول',share:1,capital:0},{name:'الشريك الثاني',share:1,capital:0},{name:'الشريك الثالث',share:1,capital:0}];
+function partners(){
+  if(!Array.isArray(S.settings.partners)||S.settings.partners.length!==3) S.settings.partners=JSON.parse(JSON.stringify(P_DEF));
+  return S.settings.partners;
+}
+function sharePct(){ const p=partners(); const t=p.reduce((a,x)=>a+num(x.share),0)||1; return p.map(x=>num(x.share)/t); }
+const monthKeyOf=ts=>{const d=new Date(ts);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');};
+const MNAMES=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+const monthLabel=k=>{const a=String(k).split('-');return MNAMES[(Number(a[1])||1)-1]+' '+a[0];};
+function monthStats(k){
+  const ms=S.sales.filter(s=>monthKeyOf(s.at)===k);
+  const rev=ms.reduce((a,s)=>a+num(s.total),0);
+  const cost=ms.reduce((a,s)=>a+saleCost(s),0);
+  const exp=(S.expenses||[]).filter(e=>monthKeyOf(e.at)===k).reduce((a,e)=>a+num(e.amount),0);
+  const bills=ms.length;
+  const pieces=ms.reduce((a,s)=>a+s.lines.reduce((b,l)=>b+num(l.qty),0),0);
+  const closed=(S.closes||{})[k]||null;
+  return {k,rev,cost,exp,profit:rev-cost-exp,bills,pieces,closed};
+}
+function renderPartners(){
+  const p=partners(), pct=sharePct();
+  const totalCap=p.reduce((a,x)=>a+num(x.capital),0);
+  $('#dCapTotal').textContent=money(totalCap);
+  const st=monthStats(monthKeyOf(Date.now()));
+  const shown=st.closed||st;
+  $('#dPartners').innerHTML=p.map((x,i)=>`<li>
+    <span class="n">${i+1}</span>
+    <div class="nm"><span>${esc(x.name||('شريك '+(i+1)))}</span>
+      <div class="tiny mut">${Math.round(pct[i]*1000)/10}% من الأرباح · رأس مال ${money(num(x.capital))}</div></div>
+    <span class="v">${money(shown.profit*pct[i])}</span></li>`).join('');
+}
+function renderMonths(){
+  const now=new Date(); const list=[];
+  for(let i=0;i<6;i++){ const d=new Date(now.getFullYear(),now.getMonth()-i,1); list.push(monthKeyOf(d.getTime())); }
+  $('#dMonths').innerHTML=list.map(k=>{
+    const st=monthStats(k); const sh=st.closed||st;
+    return `<li class="mrow" data-m="${k}">
+      <span class="n">${st.closed?'🔒':'•'}</span>
+      <div class="nm"><span>${monthLabel(k)}</span><div class="tiny mut">إيراد ${money(sh.rev)} · مصاريف ${money(sh.exp)}</div></div>
+      <span class="v" style="color:${sh.profit>=0?'var(--brand2)':'var(--bad)'}">${money(sh.profit)}</span></li>`;
+  }).join('');
+  $$('#dMonths .mrow').forEach(el=>el.addEventListener('click',()=>monthSheet(el.dataset.m)));
+}
+function renderExpenses(){
+  const k=monthKeyOf(Date.now());
+  const ex=(S.expenses||[]).filter(e=>monthKeyOf(e.at)===k).sort((a,b)=>b.at-a.at);
+  $('#dExpenses').innerHTML=ex.length?ex.map(e=>`<li>
+    <span class="n">${esc((e.note||'مصروف').slice(0,1))}</span>
+    <div class="nm"><span>${esc(e.note||'مصروف')}</span><div class="tiny mut">${fmtDate(e.at)}</div></div>
+    <span class="v" style="color:var(--bad)">-${money(e.amount)}</span></li>`).join('')
+    :'<li class="mut small">مفيش مصاريف الشهر ده</li>';
+}
+function monthSheet(k){
+  const st=monthStats(k); const sh=st.closed||st; const pct=sharePct(); const p=partners();
+  sheet(`<h2>${monthLabel(k)}${st.closed?' · مقفول':' · مفتوح'}</h2>
+    <div class="kv"><span>الإيراد</span><b>${money(sh.rev)}</b></div>
+    <div class="kv"><span>تكلفة البضاعة المباعة</span><b>${money(sh.cost)}</b></div>
+    <div class="kv"><span>المصاريف</span><b>${money(sh.exp)}</b></div>
+    <div class="kv"><span>صافي الربح</span><b style="color:${sh.profit>=0?'var(--brand2)':'var(--bad)'}">${money(sh.profit)}</b></div>
+    <div class="kv"><span>عدد الفواتير</span><b>${sh.bills}</b></div>
+    <div class="sect" style="margin:14px 0 6px"><h2>نصيب الشركاء</h2></div>
+    ${p.map((x,i)=>`<div class="kv"><span>${esc(x.name||('شريك '+(i+1)))} · ${Math.round(pct[i]*1000)/10}%</span><b>${money(sh.profit*pct[i])}</b></div>`).join('')}
+    ${st.closed?`<p class="tiny mut" style="margin-top:12px">اتقفل في ${fmtDate(st.closed.at)} — الأرقام دي متجمّدة ومش بتتأثر بأي حركة بعد كده.</p>`:
+      `<button class="btn-main" id="mClose" style="margin-top:14px">اقفل الشهر ده</button>
+       <p class="tiny mut" style="margin-top:8px">بعد القفل الأرقام بتتجمّد ومش هتتغير لو دخلت مصاريف أو مبيعات بعدها.</p>`}
+    <button class="btn-ghost" id="mCancel" style="margin-top:8px;width:100%">إغلاق</button>`);
+  $('#mCancel').addEventListener('click',closeSheet);
+  const cb=$('#mClose'); if(cb) cb.addEventListener('click',()=>closeMonth(k));
+}
+async function closeMonth(k){
+  if((S.closes||{})[k]) return toast('الشهر ده مقفول خلاص');
+  const st=monthStats(k);
+  if(!st.bills&&!st.exp) return toast('مفيش حركة في الشهر ده');
+  if(!confirm('تقفل '+monthLabel(k)+'؟ الأرقام هتتجمّد ومش هتتغير بعد كده.')) return;
+  const pct=sharePct();
+  S.closes=S.closes||{};
+  S.closes[k]={at:Date.now(),rev:st.rev,cost:st.cost,exp:st.exp,profit:st.profit,bills:st.bills,pieces:st.pieces,
+    partners:partners().map((x,i)=>({name:x.name,pct:Math.round(pct[i]*1000)/10,amount:Math.round(st.profit*pct[i]*100)/100}))};
+  await dbPut('meta',{k:'closes',v:S.closes});
+  closeSheet(); renderDash(); toast('اتقفل شهر '+monthLabel(k));
+}
+function partnersSheet(){
+  const p=partners(), pct=sharePct();
+  sheet(`<h2>الشركاء ورأس المال</h2>
+    <p class="small mut" style="margin:-4px 0 12px">النسب بتتحسب من وزن كل شريك. خليها متساوية لو الأرباح بالتساوي.</p>
+    ${p.map((x,i)=>`<div class="card" style="margin-bottom:10px">
+      <div class="field"><label>اسم الشريك ${i+1}</label><input id="pn${i}" value="${esc(x.name||'')}" placeholder="اسم الشريك"></div>
+      <div class="row2">
+        <div class="field"><label>وزن الأرباح</label><input id="ps${i}" type="number" inputmode="decimal" value="${num(x.share)||1}"></div>
+        <div class="field"><label>رأس المال</label><input id="pc${i}" type="number" inputmode="decimal" value="${num(x.capital)}"></div>
+      </div>
+      <div class="tiny mut">النسبة الحالية: ${Math.round(pct[i]*1000)/10}%</div>
+    </div>`).join('')}
+    <div class="row2"><button class="btn-ghost" id="pCancel">إلغاء</button><button class="btn-main" id="pSave">حفظ</button></div>`);
+  $('#pCancel').addEventListener('click',closeSheet);
+  $('#pSave').addEventListener('click',async()=>{
+    const arr=partners().map((x,i)=>({name:($('#pn'+i).value||'').trim()||('شريك '+(i+1)),share:num($('#ps'+i).value)||0,capital:num($('#pc'+i).value)}));
+    S.settings.partners=arr;
+    await saveSettings(); closeSheet(); renderDash(); toast('اتحفظ');
+  });
+}
+function expenseSheet(){
+  sheet(`<h2>مصروف جديد</h2>
+    <div class="field"><label>المبلغ</label><input id="exAmt" type="number" inputmode="decimal" placeholder="0"></div>
+    <div class="field"><label>البيان</label><input id="exNote" placeholder="إيجار، كهربا، مواصلات..."></div>
+    <div class="row2"><button class="btn-ghost" id="exCancel">إلغاء</button><button class="btn-main" id="exSave">حفظ</button></div>`);
+  $('#exCancel').addEventListener('click',closeSheet);
+  $('#exSave').addEventListener('click',async()=>{
+    const amt=num($('#exAmt').value); if(!amt) return toast('اكتب المبلغ');
+    const note=($('#exNote').value||'').trim()||'مصروف';
+    S.expenses=S.expenses||[];
+    S.expenses.push({id:uid(),at:Date.now(),amount:amt,note});
+    await dbPut('meta',{k:'expenses',v:S.expenses});
+    closeSheet(); renderDash(); toast('اتسجل المصروف');
+  });
+}
+$('#dEditPartners').addEventListener('click',partnersSheet);
+$('#dAddExp').addEventListener('click',expenseSheet);
 
 /* ---------- settings ---------- */
 $('#btnSaveSet').addEventListener('click',async()=>{
