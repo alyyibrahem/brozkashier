@@ -1,5 +1,5 @@
-const C='kashier-v18';
-const ASSETS=['/','/index.html','/dashboard.html','/logo.png','/manifest.webmanifest','/icon-192.png','/icon-512.png','/icon-mask.png'];
+const C='kashier-v19';
+const ASSETS=['/','/index.html','/dashboard/','/dashboard/index.html','/logo.png','/manifest.webmanifest','/icon-192.png','/icon-512.png','/icon-mask.png'];
 self.addEventListener('install',e=>{
   e.waitUntil(caches.open(C).then(c=>c.addAll(ASSETS)).then(()=>self.skipWaiting()).catch(()=>self.skipWaiting()));
 });
