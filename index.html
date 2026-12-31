@@ -219,6 +219,10 @@ html.unlocked #lock{display:none}
 .delta.up{color:#1B7F5B}
 .delta.down{color:var(--bad)}
 
+.mrow{cursor:pointer}
+.mrow:active{opacity:.72}
+.sect .linkbtn{font-size:12.5px;font-weight:800;color:var(--brand2);text-decoration:none;background:var(--soft);padding:5px 11px;border-radius:999px}
+.rank .nm .tiny{margin-top:2px}
 /* ---------- polish ---------- */
 :root{--ease:cubic-bezier(.2,.8,.25,1)}
 body{background:linear-gradient(180deg,#FAF8F4 0,#F5F3EE 260px) fixed}
@@ -270,7 +274,6 @@ body{background:linear-gradient(180deg,#FAF8F4 0,#F5F3EE 260px) fixed}
         <div class="logo"><img src="/logo.png" alt="BROZ KASHIER"></div>
         <div><h1 class="brandName">BROZ KASHIER</h1><p id="shopSub">بيع ومخزون</p></div>
       </div>
-      <div class="net" id="netPill"><i class="dot"></i><span id="netTxt">متصل</span></div>
     </div>
 
     <button id="backupBanner" class="banner info hidden"></button>
@@ -326,59 +329,10 @@ body{background:linear-gradient(180deg,#FAF8F4 0,#F5F3EE 260px) fixed}
       <div class="sect" style="margin:0 0 4px"><h2>آخر 7 أيام</h2></div>
       <div class="bars" id="repBars"></div>
     </div>
+    <a class="btn-soft" href="/dashboard.html" style="width:100%;margin:10px 0;text-decoration:none">📊 افتح الداشبورد (صفحة لوحدها)</a>
     <div id="lowWrap"></div>
     <div class="sect"><h2>فواتير اليوم</h2><span class="small mut" id="repTodayCount"></span></div>
     <ul class="list" id="repSales"></ul>
-    <div style="height:24px"></div>
-  </section>
-
-  <!-- ============ داشبورد ============ -->
-  <section id="view-dash" class="view">
-    <div class="top"><div class="brand"><div class="logo"><img src="/logo.png" alt="BROZ KASHIER"></div><div><h1 class="brandName">BROZ KASHIER</h1><p id="dashSub">الداشبورد</p></div></div></div>
-    <div class="kpi">
-      <div class="stat"><span>إيراد النهاردة</span><b id="dRevToday">0</b><small id="dBillsToday"></small></div>
-      <div class="stat gold"><span>ربح النهاردة</span><b id="dProfToday">0</b><small id="dMargin">—</small></div>
-      <div class="stat"><span>إيراد الشهر</span><b id="dRevMonth">0</b><small id="dBillsMonth"></small></div>
-      <div class="stat gold"><span>ربح الشهر</span><b id="dProfMonth">0</b><small>بعد تكلفة القطع</small></div>
-    </div>
-    <div class="card" style="margin-top:10px">
-      <div class="sect" style="margin:0 0 2px"><h2>آخر ٣٠ يوم</h2><span class="small mut" id="dChartSum"></span></div>
-      <div class="dchart" id="dChart"></div>
-    </div>
-    <div class="card">
-      <div class="sect" style="margin:0 0 8px"><h2>الأسبوع ده مقابل اللي فات</h2></div>
-      <div class="kv"><span>الإيراد</span><b><span id="dWeekRev">0</span> <span class="delta" id="dWeekRevC"></span></b></div>
-      <div class="kv"><span>الربح</span><b><span id="dWeekProf">0</span> <span class="delta" id="dWeekProfC"></span></b></div>
-      <div class="kv"><span>عدد الفواتير</span><b><span id="dWeekBills">0</span> <span class="delta" id="dWeekBillsC"></span></b></div>
-    </div>
-    <div class="card">
-      <div class="sect" style="margin:0 0 8px"><h2>أكتر ٥ قطع بتبيع</h2><span class="small mut">٣٠ يوم</span></div>
-      <ul class="rank" id="dTop"></ul>
-    </div>
-    <div class="card">
-      <div class="sect" style="margin:0 0 8px"><h2>واقف في المخزون</h2><span class="small mut">مفيش مبيعات</span></div>
-      <ul class="rank" id="dStuck"></ul>
-    </div>
-    <div class="card">
-      <div class="sect" style="margin:0 0 8px"><h2>قيمة المخزون</h2></div>
-      <div class="kv"><span>بالتكلفة</span><b id="dStockCost">0</b></div>
-      <div class="kv"><span>بسعر البيع</span><b id="dStockSell">0</b></div>
-      <div class="kv"><span>الربح المتوقع لو اتباع كله</span><b id="dStockPot">0</b></div>
-    </div>
-    <div class="card">
-      <div class="sect" style="margin:0 0 8px"><h2>المقاسات والألوان</h2><span class="small mut">٣٠ يوم</span></div>
-      <ul class="rank" id="dSizes"></ul>
-      <div style="height:8px"></div>
-      <ul class="rank" id="dColors"></ul>
-    </div>
-    <div class="card">
-      <div class="sect" style="margin:0 0 8px"><h2>قربت تخلص</h2><span class="small mut" id="dLowCount"></span></div>
-      <ul class="rank" id="dLow"></ul>
-    </div>
-    <div class="exports">
-      <button id="dCsvSales">تصدير المبيعات CSV</button>
-      <button id="dCsvStock">تصدير المخزون CSV</button>
-    </div>
     <div style="height:24px"></div>
   </section>
 
@@ -444,10 +398,6 @@ body{background:linear-gradient(180deg,#FAF8F4 0,#F5F3EE 260px) fixed}
     <svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>
     التقرير
   </button>
-  <button data-tab="dash">
-    <svg viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M7 15l4-5 3 3 5-7"/></svg>
-    الداشبورد
-  </button>
   <button data-tab="settings">
     <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-1.8-.3 1.6 1.6 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1A1.6 1.6 0 0 0 9 19.4a1.6 1.6 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.6 1.6 0 0 0 .3-1.8 1.6 1.6 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1A1.6 1.6 0 0 0 4.6 9a1.6 1.6 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.6 1.6 0 0 0 1.8.3H9a1.6 1.6 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 1 1.5 1.6 1.6 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0-.3 1.8V9a1.6 1.6 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1z"/></svg>
     الإعدادات
@@ -493,7 +443,7 @@ const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;'
 const num=n=>Math.round((Number(n)||0)*100)/100;
 const money=n=>num(n).toLocaleString('en-US',{maximumFractionDigits:2})+' '+(S.settings.cur||'ج.م');
 const DEF={shop:'BROZ KASHIER',cur:'ج.م',low:3,nextNo:1001};
-const S={items:[],sales:[],settings:Object.assign({},DEF),cart:[],pay:'cash',tab:'sell',q:'',installEvt:null,lastExport:0};
+const S={items:[],sales:[],settings:Object.assign({},DEF),cart:[],pay:'cash',tab:'sell',q:'',installEvt:null,lastExport:0,expenses:[],closes:{}};
 
 const dayKey=ts=>{const d=new Date(ts);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
 const fmtTime=ts=>{const d=new Date(ts);let h=d.getHours();const ap=h>=12?'م':'ص';h=h%12||12;return h+':'+String(d.getMinutes()).padStart(2,'0')+' '+ap;};
@@ -566,6 +516,9 @@ async function boot(){
     if(cart&&cart.v) S.cart=cart.v;
     const le=await dbGet('meta','lastExport');
     S.lastExport=(le&&le.v)||0;
+    const [ex0,cl0]=await Promise.all([dbGet('meta','expenses'),dbGet('meta','closes')]);
+    S.expenses=(ex0&&Array.isArray(ex0.v))?ex0.v:[];
+    S.closes=(cl0&&cl0.v)?cl0.v:{};
     askPersist();
   }catch(e){ console.error(e); toast('مشكلة في فتح البيانات'); }
   renderAll();
@@ -582,7 +535,6 @@ function go(tab){
   $('#fabAdd').classList.toggle('hidden',tab!=='stock');
   if(tab==='sell') setTimeout(()=>$('#codeInput').focus(),60);
   if(tab==='report') renderReport();
-  if(tab==='dash') renderDash();
   if(tab==='stock') renderStock();
   window.scrollTo(0,0);
 }
@@ -596,7 +548,7 @@ function renderAll(){
   $('#setShop').value=S.settings.shop||'';
   $('#setCur').value=S.settings.cur||'';
   $('#setLow').value=S.settings.low;
-  renderCart(); renderStock(); renderReport(); renderDash();
+  renderCart(); renderStock(); renderReport();
   const tk=dayKey(Date.now()), tS=S.sales.filter(x=>dayKey(x.at)===tk);
   const tRev=tS.reduce((a,x)=>a+num(x.total),0);
   const tPieces=tS.reduce((a,x)=>a+x.lines.reduce((b,l)=>b+l.qty,0),0);
@@ -744,6 +696,34 @@ $('#btnCheckout').addEventListener('click',async()=>{
   }catch(e){ console.error(e); toast('حصلت مشكلة، البيع ماتمّش'); }
 });
 
+
+/* ---------- print invoice ---------- */
+function invoiceHTML(sale){
+  const rows=sale.lines.map(l=>{
+    const meta=[l.size,l.color].filter(Boolean).join(' / ');
+    return `<tr><td>${esc(l.name)}${meta?'<div class="m">'+esc(meta)+'</div>':''}</td><td class="q">×${l.qty}</td><td class="p">${money(num(l.price)*l.qty)}</td></tr>`;
+  }).join('');
+  return `<div class="head"><h1>${esc(S.settings.shop||'BROZ KASHIER')}</h1><div class="sub">فاتورة رقم ${sale.no}</div><div class="sub">${fmtDate(sale.at)} — ${fmtTime(sale.at)}</div></div>
+    <table>${rows}</table>
+    ${sale.disc?`<div class="line"><span>خصم</span><b>-${money(sale.disc)}</b></div>`:''}
+    <div class="tot">الإجمالي: ${money(sale.total)}</div>
+    <div class="line"><span>الدفع</span><b>${sale.pay==='wallet'?'محفظة':'كاش'}</b></div>
+    <div class="thx">شكرًا لتعاملكم معانا</div>`;
+}
+function printInvoice(sale){
+  const w=window.open('','_blank');
+  if(!w) return toast('المتصفح منع نافذة الطباعة');
+  w.document.write('<!doctype html><html dir="rtl" lang="ar"><head><meta charset="utf-8"><title>فاتورة '+sale.no+'</title>'+
+  '<style>@page{margin:8mm}body{font-family:system-ui,Tahoma,"Noto Sans Arabic",Arial;color:#111;padding:10px;max-width:340px;margin:0 auto;font-size:13px}'+
+  '.head{text-align:center;border-bottom:2px solid #111;padding-bottom:8px;margin-bottom:10px}h1{font-size:19px;margin:0 0 4px;letter-spacing:.5px}'+
+  '.sub{font-size:11.5px;color:#444}table{width:100%;border-collapse:collapse}td{padding:6px 0;border-bottom:1px dashed #ccc;vertical-align:top}'+
+  'td.q{width:44px;text-align:center;color:#444}td.p{width:88px;text-align:left;font-weight:700}.m{font-size:11px;color:#666}'+
+  '.line{display:flex;justify-content:space-between;padding:6px 0;font-size:12.5px}.tot{font-size:17px;font-weight:800;text-align:center;margin:10px 0;padding-top:8px;border-top:2px solid #111}'+
+  '.thx{text-align:center;font-size:11.5px;color:#555;margin-top:10px}</style></head><body>'+invoiceHTML(sale)+'</body></html>');
+  w.document.close(); w.focus();
+  setTimeout(()=>{try{w.print();}catch(e){}},350);
+}
+
 /* ---------- receipt ---------- */
 function receiptText(sale){
   const L=[S.settings.shop||'فاتورة'];
@@ -782,6 +762,7 @@ function receiptSheet(sale){
     <div class="field"><label>رقم العميل على واتساب (اختياري)</label>
       <input id="waPhone" inputmode="tel" placeholder="01xxxxxxxxx" value="${esc(sale.phone||'')}"></div>
     <button class="btn-main wa" id="btnWA" style="margin-bottom:8px">ابعت الفاتورة على واتساب</button>
+    <button class="btn-ghost" id="btnPrint" style="width:100%;margin-bottom:8px">🖨 طباعة الفاتورة / PDF</button>
     <div class="row2">
       <button class="btn-ghost" id="btnNew">فاتورة جديدة</button>
       <button class="btn-soft" id="btnViewSale">تفاصيل</button>
@@ -791,6 +772,7 @@ function receiptSheet(sale){
     if(ph){ sale.phone=ph; await dbPut('sales',sale); }
     openWA(sale,ph);
   });
+  $('#btnPrint').addEventListener('click',()=>printInvoice(sale));
   $('#btnNew').addEventListener('click',()=>{ closeSheet(); go('sell'); });
   $('#btnViewSale').addEventListener('click',()=>{ closeSheet(); saleSheet(sale); });
 }
@@ -1050,6 +1032,7 @@ function renderDash(){
   const low=S.items.filter(i=>num(i.qty)<=num(i.low==null?S.settings.low:i.low)).sort((a,b)=>num(a.qty)-num(b.qty));
   $('#dLowCount').textContent=low.length?low.length+' قطعة':'';
   $('#dLow').innerHTML=low.length?low.slice(0,6).map(i=>`<li><span class="n">!</span><div class="nm"><span>${esc(i.name)}</span></div><span class="v" style="color:${num(i.qty)<=0?'var(--bad)':'var(--warn)'}">${num(i.qty)<=0?'خلص':'باقي '+num(i.qty)}</span></li>`).join(''):'<li class="mut small">المخزون تمام</li>';
+  renderPartners(); renderMonths(); renderExpenses();
 }
 $('#dCsvSales').addEventListener('click',()=>{
   const since=Date.now()-30*864e5;
@@ -1066,6 +1049,127 @@ $('#dCsvStock').addEventListener('click',()=>{
   S.items.forEach(i=>rows.push([i.code||'',i.name||'',i.size||'',i.color||'',num(i.qty),num(i.cost),num(i.price),num(i.qty)*num(i.price)]));
   csvDownload('brozkashier-stock-'+dayKey(Date.now())+'.csv',rows);
 });
+
+
+/* ---------- partners, capital, monthly close ---------- */
+const P_DEF=[{name:'الشريك الأول',share:1,capital:0},{name:'الشريك الثاني',share:1,capital:0},{name:'الشريك الثالث',share:1,capital:0}];
+function partners(){
+  if(!Array.isArray(S.settings.partners)||S.settings.partners.length!==3) S.settings.partners=JSON.parse(JSON.stringify(P_DEF));
+  return S.settings.partners;
+}
+function sharePct(){ const p=partners(); const t=p.reduce((a,x)=>a+num(x.share),0)||1; return p.map(x=>num(x.share)/t); }
+const monthKeyOf=ts=>{const d=new Date(ts);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');};
+const MNAMES=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+const monthLabel=k=>{const a=String(k).split('-');return MNAMES[(Number(a[1])||1)-1]+' '+a[0];};
+function monthStats(k){
+  const ms=S.sales.filter(s=>monthKeyOf(s.at)===k);
+  const rev=ms.reduce((a,s)=>a+num(s.total),0);
+  const cost=ms.reduce((a,s)=>a+saleCost(s),0);
+  const exp=(S.expenses||[]).filter(e=>monthKeyOf(e.at)===k).reduce((a,e)=>a+num(e.amount),0);
+  const bills=ms.length;
+  const pieces=ms.reduce((a,s)=>a+s.lines.reduce((b,l)=>b+num(l.qty),0),0);
+  const closed=(S.closes||{})[k]||null;
+  return {k,rev,cost,exp,profit:rev-cost-exp,bills,pieces,closed};
+}
+function renderPartners(){
+  const p=partners(), pct=sharePct();
+  const totalCap=p.reduce((a,x)=>a+num(x.capital),0);
+  $('#dCapTotal').textContent=money(totalCap);
+  const st=monthStats(monthKeyOf(Date.now()));
+  const shown=st.closed||st;
+  $('#dPartners').innerHTML=p.map((x,i)=>`<li>
+    <span class="n">${i+1}</span>
+    <div class="nm"><span>${esc(x.name||('شريك '+(i+1)))}</span>
+      <div class="tiny mut">${Math.round(pct[i]*1000)/10}% من الأرباح · رأس مال ${money(num(x.capital))}</div></div>
+    <span class="v">${money(shown.profit*pct[i])}</span></li>`).join('');
+}
+function renderMonths(){
+  const now=new Date(); const list=[];
+  for(let i=0;i<6;i++){ const d=new Date(now.getFullYear(),now.getMonth()-i,1); list.push(monthKeyOf(d.getTime())); }
+  $('#dMonths').innerHTML=list.map(k=>{
+    const st=monthStats(k); const sh=st.closed||st;
+    return `<li class="mrow" data-m="${k}">
+      <span class="n">${st.closed?'🔒':'•'}</span>
+      <div class="nm"><span>${monthLabel(k)}</span><div class="tiny mut">إيراد ${money(sh.rev)} · مصاريف ${money(sh.exp)}</div></div>
+      <span class="v" style="color:${sh.profit>=0?'var(--brand2)':'var(--bad)'}">${money(sh.profit)}</span></li>`;
+  }).join('');
+  $$('#dMonths .mrow').forEach(el=>el.addEventListener('click',()=>monthSheet(el.dataset.m)));
+}
+function renderExpenses(){
+  const k=monthKeyOf(Date.now());
+  const ex=(S.expenses||[]).filter(e=>monthKeyOf(e.at)===k).sort((a,b)=>b.at-a.at);
+  $('#dExpenses').innerHTML=ex.length?ex.map(e=>`<li>
+    <span class="n">${esc((e.note||'مصروف').slice(0,1))}</span>
+    <div class="nm"><span>${esc(e.note||'مصروف')}</span><div class="tiny mut">${fmtDate(e.at)}</div></div>
+    <span class="v" style="color:var(--bad)">-${money(e.amount)}</span></li>`).join('')
+    :'<li class="mut small">مفيش مصاريف الشهر ده</li>';
+}
+function monthSheet(k){
+  const st=monthStats(k); const sh=st.closed||st; const pct=sharePct(); const p=partners();
+  sheet(`<h2>${monthLabel(k)}${st.closed?' · مقفول':' · مفتوح'}</h2>
+    <div class="kv"><span>الإيراد</span><b>${money(sh.rev)}</b></div>
+    <div class="kv"><span>تكلفة البضاعة المباعة</span><b>${money(sh.cost)}</b></div>
+    <div class="kv"><span>المصاريف</span><b>${money(sh.exp)}</b></div>
+    <div class="kv"><span>صافي الربح</span><b style="color:${sh.profit>=0?'var(--brand2)':'var(--bad)'}">${money(sh.profit)}</b></div>
+    <div class="kv"><span>عدد الفواتير</span><b>${sh.bills}</b></div>
+    <div class="sect" style="margin:14px 0 6px"><h2>نصيب الشركاء</h2></div>
+    ${p.map((x,i)=>`<div class="kv"><span>${esc(x.name||('شريك '+(i+1)))} · ${Math.round(pct[i]*1000)/10}%</span><b>${money(sh.profit*pct[i])}</b></div>`).join('')}
+    ${st.closed?`<p class="tiny mut" style="margin-top:12px">اتقفل في ${fmtDate(st.closed.at)} — الأرقام دي متجمّدة ومش بتتأثر بأي حركة بعد كده.</p>`:
+      `<button class="btn-main" id="mClose" style="margin-top:14px">اقفل الشهر ده</button>
+       <p class="tiny mut" style="margin-top:8px">بعد القفل الأرقام بتتجمّد ومش هتتغير لو دخلت مصاريف أو مبيعات بعدها.</p>`}
+    <button class="btn-ghost" id="mCancel" style="margin-top:8px;width:100%">إغلاق</button>`);
+  $('#mCancel').addEventListener('click',closeSheet);
+  const cb=$('#mClose'); if(cb) cb.addEventListener('click',()=>closeMonth(k));
+}
+async function closeMonth(k){
+  if((S.closes||{})[k]) return toast('الشهر ده مقفول خلاص');
+  const st=monthStats(k);
+  if(!st.bills&&!st.exp) return toast('مفيش حركة في الشهر ده');
+  if(!confirm('تقفل '+monthLabel(k)+'؟ الأرقام هتتجمّد ومش هتتغير بعد كده.')) return;
+  const pct=sharePct();
+  S.closes=S.closes||{};
+  S.closes[k]={at:Date.now(),rev:st.rev,cost:st.cost,exp:st.exp,profit:st.profit,bills:st.bills,pieces:st.pieces,
+    partners:partners().map((x,i)=>({name:x.name,pct:Math.round(pct[i]*1000)/10,amount:Math.round(st.profit*pct[i]*100)/100}))};
+  await dbPut('meta',{k:'closes',v:S.closes});
+  closeSheet(); renderDash(); toast('اتقفل شهر '+monthLabel(k));
+}
+function partnersSheet(){
+  const p=partners(), pct=sharePct();
+  sheet(`<h2>الشركاء ورأس المال</h2>
+    <p class="small mut" style="margin:-4px 0 12px">النسب بتتحسب من وزن كل شريك. خليها متساوية لو الأرباح بالتساوي.</p>
+    ${p.map((x,i)=>`<div class="card" style="margin-bottom:10px">
+      <div class="field"><label>اسم الشريك ${i+1}</label><input id="pn${i}" value="${esc(x.name||'')}" placeholder="اسم الشريك"></div>
+      <div class="row2">
+        <div class="field"><label>وزن الأرباح</label><input id="ps${i}" type="number" inputmode="decimal" value="${num(x.share)||1}"></div>
+        <div class="field"><label>رأس المال</label><input id="pc${i}" type="number" inputmode="decimal" value="${num(x.capital)}"></div>
+      </div>
+      <div class="tiny mut">النسبة الحالية: ${Math.round(pct[i]*1000)/10}%</div>
+    </div>`).join('')}
+    <div class="row2"><button class="btn-ghost" id="pCancel">إلغاء</button><button class="btn-main" id="pSave">حفظ</button></div>`);
+  $('#pCancel').addEventListener('click',closeSheet);
+  $('#pSave').addEventListener('click',async()=>{
+    const arr=partners().map((x,i)=>({name:($('#pn'+i).value||'').trim()||('شريك '+(i+1)),share:num($('#ps'+i).value)||0,capital:num($('#pc'+i).value)}));
+    S.settings.partners=arr;
+    await saveSettings(); closeSheet(); renderDash(); toast('اتحفظ');
+  });
+}
+function expenseSheet(){
+  sheet(`<h2>مصروف جديد</h2>
+    <div class="field"><label>المبلغ</label><input id="exAmt" type="number" inputmode="decimal" placeholder="0"></div>
+    <div class="field"><label>البيان</label><input id="exNote" placeholder="إيجار، كهربا، مواصلات..."></div>
+    <div class="row2"><button class="btn-ghost" id="exCancel">إلغاء</button><button class="btn-main" id="exSave">حفظ</button></div>`);
+  $('#exCancel').addEventListener('click',closeSheet);
+  $('#exSave').addEventListener('click',async()=>{
+    const amt=num($('#exAmt').value); if(!amt) return toast('اكتب المبلغ');
+    const note=($('#exNote').value||'').trim()||'مصروف';
+    S.expenses=S.expenses||[];
+    S.expenses.push({id:uid(),at:Date.now(),amount:amt,note});
+    await dbPut('meta',{k:'expenses',v:S.expenses});
+    closeSheet(); renderDash(); toast('اتسجل المصروف');
+  });
+}
+$('#dEditPartners').addEventListener('click',partnersSheet);
+$('#dAddExp').addEventListener('click',expenseSheet);
 
 /* ---------- settings ---------- */
 $('#btnSaveSet').addEventListener('click',async()=>{
