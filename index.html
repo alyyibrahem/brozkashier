@@ -714,12 +714,14 @@ function printInvoice(sale){
   const w=window.open('','_blank');
   if(!w) return toast('المتصفح منع نافذة الطباعة');
   w.document.write('<!doctype html><html dir="rtl" lang="ar"><head><meta charset="utf-8"><title>فاتورة '+sale.no+'</title>'+
-  '<style>@page{margin:8mm}body{font-family:system-ui,Tahoma,"Noto Sans Arabic",Arial;color:#111;padding:10px;max-width:340px;margin:0 auto;font-size:13px}'+
+  '<style>@page{margin:8mm}body{font-family:system-ui,Tahoma,"Noto Sans Arabic",Arial;color:#111;background:#EFEDE7;margin:0;padding:22px}'+
+  '.paper{background:#fff;max-width:340px;margin:0 auto;padding:22px 18px;border-radius:12px;box-shadow:0 8px 26px rgba(0,0,0,.12);font-size:13px}'+
+  '@media print{body{background:#fff;padding:0}.paper{box-shadow:none;border-radius:0;max-width:none;padding:0}}'+
   '.head{text-align:center;border-bottom:2px solid #111;padding-bottom:8px;margin-bottom:10px}h1{font-size:19px;margin:0 0 4px;letter-spacing:.5px}'+
   '.sub{font-size:11.5px;color:#444}table{width:100%;border-collapse:collapse}td{padding:6px 0;border-bottom:1px dashed #ccc;vertical-align:top}'+
   'td.q{width:44px;text-align:center;color:#444}td.p{width:88px;text-align:left;font-weight:700}.m{font-size:11px;color:#666}'+
   '.line{display:flex;justify-content:space-between;padding:6px 0;font-size:12.5px}.tot{font-size:17px;font-weight:800;text-align:center;margin:10px 0;padding-top:8px;border-top:2px solid #111}'+
-  '.thx{text-align:center;font-size:11.5px;color:#555;margin-top:10px}</style></head><body>'+invoiceHTML(sale)+'</body></html>');
+  '.thx{text-align:center;font-size:11.5px;color:#555;margin-top:10px}</style></head><body><div class="paper">'+invoiceHTML(sale)+'</div></body></html>');
   w.document.close(); w.focus();
   setTimeout(()=>{try{w.print();}catch(e){}},350);
 }
