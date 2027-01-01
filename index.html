@@ -696,18 +696,40 @@ $('#btnCheckout').addEventListener('click',async()=>{
 });
 
 
+/* ---------- rotating thank-you line on the printed invoice ---------- */
+const THX=[
+ 'شكرًا لتعاملكم معانا',
+ 'نوّرتنا، ومستنينك تاني',
+ 'شكرًا لثقتك فينا',
+ 'دايمًا في خدمتك',
+ 'يسعدنا نشوفك كل مرة',
+ 'ألف شكر على زيارتك',
+ 'ربنا يباركلك في اللي اشتريته',
+ 'نورت المحل، ويسعدنا رجوعك',
+ 'شكرًا إنك اخترتنا',
+ 'تلبس بالهنا والشفا',
+ 'يومك سعيد، وشكرًا لزيارتك',
+ 'بنفرح بيك دايمًا',
+ 'مستنيينك في زيارة تانية',
+ 'شكرًا من قلبنا'
+];
+function thxLine(sale){
+  const n=Number(sale&&sale.no)||0;
+  return THX[((n%THX.length)+THX.length)%THX.length];
+}
+
 /* ---------- print invoice ---------- */
 function invoiceHTML(sale){
   const rows=sale.lines.map(l=>{
     const meta=[l.size,l.color].filter(Boolean).join(' / ');
     return `<tr><td>${esc(l.name)}${meta?'<div class="m">'+esc(meta)+'</div>':''}</td><td class="q">×${l.qty}</td><td class="p">${money(num(l.price)*l.qty)}</td></tr>`;
   }).join('');
-  return `<div class="head"><h1>${esc(S.settings.shop||'BROZ KASHIER')}</h1><div class="sub">فاتورة رقم ${sale.no}</div><div class="sub">${fmtDate(sale.at)} — ${fmtTime(sale.at)}</div></div>
+  return `<div class="head"><h1>BROZ</h1><div class="sub">فاتورة رقم ${sale.no}</div><div class="sub">${fmtDate(sale.at)} — ${fmtTime(sale.at)}</div></div>
     <table>${rows}</table>
     ${sale.disc?`<div class="line"><span>خصم</span><b>-${money(sale.disc)}</b></div>`:''}
     <div class="tot">الإجمالي: ${money(sale.total)}</div>
     <div class="line"><span>الدفع</span><b>${sale.pay==='wallet'?'محفظة':'كاش'}</b></div>
-    <div class="thx">شكرًا لتعاملكم معانا</div>`;
+    <div class="thx">${thxLine(sale)}</div>`;
 }
 function printInvoice(sale){
   const w=window.open('','_blank');
