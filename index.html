@@ -296,6 +296,17 @@ body{background:linear-gradient(180deg,#FAF8F4 0,#F5F3EE 260px) fixed}
   </section>
 
   <!-- ============ مخزون ============ -->
+  <!-- ============ وردية ============ -->
+  <section id="view-shift" class="view">
+    <div class="top"><div class="brand"><div class="logo"><img src="/logo.png" alt="BROZ KASHIER"></div><div><h1 class="brandName">BROZ KASHIER</h1><p>الوردية</p></div></div></div>
+    <div id="shiftNow"></div>
+    <div class="sect"><h2>مصروفات الوردية</h2><button class="btn-soft small" id="btnShiftExp" style="padding:7px 12px">+ مصروف</button></div>
+    <ul class="list" id="shiftExpList"></ul>
+    <div class="sect"><h2>ورديات الشهر</h2><span class="small mut" id="shiftMonthSum"></span></div>
+    <ul class="list" id="shiftList"></ul>
+    <div style="height:24px"></div>
+  </section>
+
   <section id="view-stock" class="view">
     <div class="top">
       <div class="brand"><div class="logo"><img src="/logo.png" alt="BROZ KASHIER"></div><div><h1 class="brandName">BROZ KASHIER</h1><p id="stockSub">المخزون</p></div></div>
@@ -318,6 +329,12 @@ body{background:linear-gradient(180deg,#FAF8F4 0,#F5F3EE 260px) fixed}
       <div class="stat"><span>فواتير اليوم</span><b id="repBills">0</b></div>
       <div class="stat"><span>قطع اتباعت</span><b id="repPieces">0</b></div>
       <div class="stat"><span>متوسط الفاتورة</span><b id="repAvg">0</b></div>
+    </div>
+    <div class="card" id="repShiftCard">
+      <div class="sect" style="margin:0 0 4px"><h2>ورديات النهاردة</h2><span class="small mut" id="repShCount"></span></div>
+      <div class="kv"><span>إيراد الورديات</span><b id="repShRev">0</b></div>
+      <div class="kv"><span>مصاريف الورديات</span><b id="repShExp">0</b></div>
+      <div class="kv"><span>صافي الورديات</span><b id="repShNet">0</b></div>
     </div>
     <div class="card" style="margin-top:10px">
       <div class="sect" style="margin:0 0 4px"><h2>أكتر حاجة بتطلع</h2></div>
@@ -389,6 +406,10 @@ body{background:linear-gradient(180deg,#FAF8F4 0,#F5F3EE 260px) fixed}
     <svg viewBox="0 0 24 24"><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2 3h3l2.4 11.2a2 2 0 0 0 2 1.6h8.2a2 2 0 0 0 2-1.6L21 7H6"/></svg>
     بيع
   </button>
+  <button data-tab="shift">
+    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.2 2"/></svg>
+    الوردية
+  </button>
   <button data-tab="stock">
     <svg viewBox="0 0 24 24"><path d="M21 8v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8"/><path d="M2 3h20v5H2z"/><path d="M10 12h4"/></svg>
     المخزون
@@ -442,7 +463,7 @@ const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;'
 const num=n=>Math.round((Number(n)||0)*100)/100;
 const money=n=>num(n).toLocaleString('en-US',{maximumFractionDigits:2})+' '+(S.settings.cur||'ج.م');
 const DEF={shop:'BROZ KASHIER',cur:'ج.م',low:3,nextNo:1001};
-const S={items:[],sales:[],settings:Object.assign({},DEF),cart:[],pay:'cash',tab:'sell',q:'',installEvt:null,lastExport:0,expenses:[],closes:{}};
+const S={items:[],sales:[],settings:Object.assign({},DEF),cart:[],pay:'cash',tab:'sell',q:'',installEvt:null,lastExport:0,expenses:[],closes:{},shifts:[]};
 
 const dayKey=ts=>{const d=new Date(ts);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
 const fmtTime=ts=>{const d=new Date(ts);let h=d.getHours();const ap=h>=12?'م':'ص';h=h%12||12;return h+':'+String(d.getMinutes()).padStart(2,'0')+' '+ap;};
@@ -515,9 +536,10 @@ async function boot(){
     if(cart&&cart.v) S.cart=cart.v;
     const le=await dbGet('meta','lastExport');
     S.lastExport=(le&&le.v)||0;
-    const [ex0,cl0]=await Promise.all([dbGet('meta','expenses'),dbGet('meta','closes')]);
+    const [ex0,cl0,sh0]=await Promise.all([dbGet('meta','expenses'),dbGet('meta','closes'),dbGet('meta','shifts')]);
     S.expenses=(ex0&&Array.isArray(ex0.v))?ex0.v:[];
     S.closes=(cl0&&cl0.v)?cl0.v:{};
+    S.shifts=(sh0&&Array.isArray(sh0.v))?sh0.v:[];
     askPersist();
   }catch(e){ console.error(e); toast('مشكلة في فتح البيانات'); }
   renderAll();
@@ -534,6 +556,7 @@ function go(tab){
   $('#fabAdd').classList.toggle('hidden',tab!=='stock');
   if(tab==='sell') setTimeout(()=>$('#codeInput').focus(),60);
   if(tab==='report') renderReport();
+  if(tab==='shift') renderShift();
   if(tab==='stock') renderStock();
   window.scrollTo(0,0);
 }
@@ -547,7 +570,7 @@ function renderAll(){
   $('#setShop').value=S.settings.shop||'';
   $('#setCur').value=S.settings.cur||'';
   $('#setLow').value=S.settings.low;
-  renderCart(); renderStock(); renderReport();
+  renderCart(); renderStock(); renderReport(); renderShift();
   const tk=dayKey(Date.now()), tS=S.sales.filter(x=>dayKey(x.at)===tk);
   const tRev=tS.reduce((a,x)=>a+num(x.total),0);
   const tPieces=tS.reduce((a,x)=>a+x.lines.reduce((b,l)=>b+l.qty,0),0);
@@ -675,7 +698,8 @@ $('#btnCheckout').addEventListener('click',async()=>{
     if(!it) return toast('قطعة مش موجودة في المخزون');
     if(num(it.qty)<l.qty) return toast('الكمية مش متاحة: '+it.name);
   }
-  const sale={id:uid(),no:S.settings.nextNo||1001,at:Date.now(),
+  const curShift=await ensureShift();
+  const sale={id:uid(),no:S.settings.nextNo||1001,at:Date.now(),shift:curShift.id,
     lines:S.cart.map(l=>({itemId:l.itemId,code:l.code,name:l.name,size:l.size,color:l.color,price:num(l.price),qty:l.qty,cost:num((S.items.find(x=>x.id===l.itemId)||{}).cost)})),
     sub:t.sub,disc:t.disc,total:t.total,pay:S.pay,phone:''};
   try{
@@ -695,6 +719,146 @@ $('#btnCheckout').addEventListener('click',async()=>{
   }catch(e){ console.error(e); toast('حصلت مشكلة، البيع ماتمّش'); }
 });
 
+
+/* ---------- shifts (ورديات) ---------- */
+const monthKeyOf=ts=>{const d=new Date(ts);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');};
+const openShift=()=>(S.shifts||[]).find(x=>!x.end)||null;
+const shiftSales=sh=>S.sales.filter(s=>s.shift===sh.id);
+const shiftExps=sh=>(S.expenses||[]).filter(e=>e.shift===sh.id);
+function shiftStats(sh){
+  const ss=shiftSales(sh), ee=shiftExps(sh);
+  const rev=ss.reduce((a,s)=>a+num(s.total),0);
+  const exp=ee.reduce((a,e)=>a+num(e.amount),0);
+  return {rev,exp,net:rev-exp,bills:ss.length,pieces:ss.reduce((a,s)=>a+s.lines.reduce((b,l)=>b+num(l.qty),0),0)};
+}
+const saveShifts=()=>dbPut('meta',{k:'shifts',v:S.shifts});
+function nextShiftNo(){ return (S.shifts||[]).reduce((a,x)=>Math.max(a,Number(x.no)||0),0)+1; }
+async function ensureShift(){
+  let sh=openShift();
+  if(sh) return sh;
+  sh={id:uid(),no:nextShiftNo(),start:Date.now(),end:null};
+  S.shifts.unshift(sh);
+  await saveShifts();
+  return sh;
+}
+async function shiftOpenNow(){
+  const sh=await ensureShift();
+  renderShift(); renderReport();
+  toast('وردية #'+sh.no+' فتحت');
+}
+async function shiftCloseNow(){
+  const sh=openShift(); if(!sh) return;
+  const st=shiftStats(sh);
+  if(!confirm('تقفل وردية #'+sh.no+'؟\n\nفواتير: '+st.bills+'\nإيراد: '+money(st.rev)+'\nمصاريف: '+money(st.exp)+'\nالصافي: '+money(st.net))) return;
+  sh.end=Date.now();
+  await saveShifts();
+  renderShift(); renderReport();
+  toast('اتقفلت وردية #'+sh.no);
+}
+function shiftSheet(sh){
+  const st=shiftStats(sh);
+  const ss=shiftSales(sh).slice().sort((a,b)=>b.at-a.at);
+  const ee=shiftExps(sh).slice().sort((a,b)=>b.at-a.at);
+  sheet(`<h2>وردية #${sh.no}${sh.end?'':' · مفتوحة'}</h2>
+    <p class="small mut" style="margin:-4px 0 12px">من ${fmtTime(sh.start)}${sh.end?' لـ '+fmtTime(sh.end):' · لسه شغالة'} · ${fmtDate(sh.start)}</p>
+    <div class="kv"><span>عدد الفواتير</span><b>${st.bills}</b></div>
+    <div class="kv"><span>القطع المباعة</span><b>${st.pieces}</b></div>
+    <div class="kv"><span>الإيراد</span><b>${money(st.rev)}</b></div>
+    <div class="kv"><span>المصاريف</span><b style="color:var(--bad)">${st.exp?'-'+money(st.exp):money(0)}</b></div>
+    <div class="kv"><span>الصافي</span><b style="color:${st.net>=0?'var(--brand2)':'var(--bad)'}">${money(st.net)}</b></div>
+    <div class="sect" style="margin:14px 0 4px"><h2>المصاريف</h2><span class="small mut">${ee.length}</span></div>
+    <ul class="list">${ee.length?ee.map(e=>`<li class="item"><div class="ithumb" style="font-size:12px">-</div>
+      <div class="imain"><div class="iname">${esc(e.note||'مصروف')}</div><div class="imeta"><span class="chip">${fmtTime(e.at)}</span></div></div>
+      <span class="chip out">${money(e.amount)}</span></li>`).join(''):'<li class="empty"><b>مفيش مصاريف</b>الوردية دي ملهاش مصاريف</li>'}</ul>
+    <div class="sect" style="margin:14px 0 4px"><h2>الفواتير</h2><span class="small mut">${ss.length}</span></div>
+    <ul class="list">${ss.length?ss.map(x=>`<li class="item"><div class="ithumb" style="font-size:12px">${x.no}</div>
+      <div class="imain"><div class="iname">${money(x.total)}</div><div class="imeta"><span class="chip">${fmtTime(x.at)}</span><span class="chip">${x.pay==='wallet'?'محفظة':'كاش'}</span></div></div>
+      </li>`).join(''):'<li class="empty"><b>مفيش فواتير</b>الوردية دي لسه مفيش فيها بيع</li>'}</ul>
+    ${sh.end?'':`<button class="btn-main" id="shClose" style="margin-top:14px">اقفل الوردية دي</button>`}
+    <button class="btn-ghost" id="shCancel" style="margin-top:8px;width:100%">إغلاق</button>`);
+  $('#shCancel').addEventListener('click',closeSheet);
+  const cb=$('#shClose'); if(cb) cb.addEventListener('click',()=>{closeSheet();shiftCloseNow();});
+}
+function renderShift(){
+  const box=$('#shiftNow'); if(!box) return;
+  const now=openShift();
+  if(now){
+    const st=shiftStats(now);
+    box.innerHTML=`<div class="card">
+      <div class="sect" style="margin:0 0 6px"><h2>وردية مفتوحة · #${now.no}</h2><span class="chip">من ${fmtTime(now.start)}</span></div>
+      <div class="kv"><span>الفواتير</span><b>${st.bills}</b></div>
+      <div class="kv"><span>الإيراد</span><b>${money(st.rev)}</b></div>
+      <div class="kv"><span>المصاريف</span><b style="color:var(--bad)">${st.exp?'-'+money(st.exp):money(0)}</b></div>
+      <div class="kv"><span>الصافي</span><b style="color:${st.net>=0?'var(--brand2)':'var(--bad)'}">${money(st.net)}</b></div>
+      <button class="btn-main" id="btnShiftClose" style="margin-top:12px">اقفل الوردية</button>
+    </div>`;
+    $('#btnShiftClose').addEventListener('click',shiftCloseNow);
+  }else{
+    const last=(S.shifts||[])[0];
+    box.innerHTML=`<div class="card">
+      <div class="sect" style="margin:0 0 6px"><h2>مفيش وردية مفتوحة</h2></div>
+      <p class="small mut" style="margin:0 0 12px">أول ما تبيع أو تسجّل مصروف، الوردية بتفتح لوحدها. أو افتحها دلوقتي.</p>
+      <button class="btn-main" id="btnShiftOpen">افتح وردية</button>
+      ${last?`<p class="tiny mut" style="margin:12px 0 0">آخر وردية: #${last.no} — ${last.end?'قفلت '+fmtTime(last.end):'مفتوحة'}</p>`:''}
+    </div>`;
+    $('#btnShiftOpen').addEventListener('click',shiftOpenNow);
+  }
+  const ex=now?shiftExps(now).slice().sort((a,b)=>b.at-a.at):[];
+  $('#shiftExpList').innerHTML=ex.length?ex.map(e=>`<li class="item" data-id="${e.id}">
+      <div class="ithumb" style="font-size:12px">-</div>
+      <div class="imain"><div class="iname">${esc(e.note||'مصروف')}</div><div class="imeta"><span class="chip">${fmtTime(e.at)}</span></div></div>
+      <span class="chip out">${money(e.amount)}</span></li>`).join('')
+    :`<li class="empty"><b>${now?'مفيش مصاريف في الوردية دي':'افتح وردية الأول'}</b>${now?'سجّل أي مصروف بيحصل أثناء الوردية':'المصاريف بتتسجل على الوردية المفتوحة'}</li>`;
+  $$('#shiftExpList .item').forEach(el=>el.addEventListener('click',()=>expSheet(el.dataset.id)));
+  const mk=monthKeyOf(Date.now());
+  const ms=(S.shifts||[]).filter(x=>monthKeyOf(x.start)===mk).slice().sort((a,b)=>b.start-a.start);
+  const tot=ms.reduce((a,x)=>{const q=shiftStats(x);a.rev+=q.rev;a.exp+=q.exp;a.net+=q.net;return a;},{rev:0,exp:0,net:0});
+  $('#shiftMonthSum').textContent=ms.length?(ms.length+' وردية · صافي '+money(tot.net)):'';
+  $('#shiftList').innerHTML=ms.length?ms.map(x=>{
+    const q=shiftStats(x);
+    return `<li class="item" data-id="${x.id}">
+      <div class="ithumb" style="font-size:12px">${x.no}</div>
+      <div class="imain"><div class="iname">وردية #${x.no}${x.end?'':' · مفتوحة'}</div>
+        <div class="imeta"><span class="chip">${fmtTime(x.start)}${x.end?' → '+fmtTime(x.end):''}</span><span class="chip">${q.bills} فاتورة</span></div></div>
+      <span class="chip ${q.net>=0?'':'out'}">${money(q.net)}</span></li>`;
+  }).join(''):`<li class="empty"><b>مفيش ورديات الشهر ده</b>أول وردية هتظهر هنا</li>`;
+  $$('#shiftList .item').forEach(el=>el.addEventListener('click',()=>{
+    const x=(S.shifts||[]).find(y=>y.id===el.dataset.id); if(x) shiftSheet(x); }));
+}
+function expSheet(id){
+  const ex=id?S.expenses.find(e=>e.id===id):null;
+  if(ex){
+    sheet(`<h2>${esc(ex.note||'مصروف')}</h2>
+      <div class="kv"><span>المبلغ</span><b>${money(ex.amount)}</b></div>
+      <div class="kv"><span>الوقت</span><b>${fmtTime(ex.at)}</b></div>
+      <button class="btn-main" id="exDel" style="margin-top:14px;background:var(--bad)">امسح المصروف</button>
+      <button class="btn-ghost" id="exCancel" style="margin-top:8px;width:100%">إغلاق</button>`);
+    $('#exCancel').addEventListener('click',closeSheet);
+    $('#exDel').addEventListener('click',async()=>{
+      if(!confirm('تمسح المصروف ده؟')) return;
+      S.expenses=S.expenses.filter(e=>e.id!==ex.id);
+      await dbPut('meta',{k:'expenses',v:S.expenses});
+      closeSheet(); renderShift(); renderReport(); toast('اتمسح');
+    });
+    return;
+  }
+  const sh=openShift();
+  sheet(`<h2>مصروف جديد</h2>
+    <p class="small mut" style="margin:-4px 0 12px">${sh?'هيتسجل على وردية #'+sh.no:'مفيش وردية مفتوحة — هتفتح وردية تلقائي'}</p>
+    <div class="field"><label>المبلغ</label><input id="exAmt" type="number" inputmode="decimal" placeholder="0"></div>
+    <div class="field"><label>البيان</label><input id="exNote" placeholder="مواصلات، كهربا، بضاعة..."></div>
+    <div class="row2"><button class="btn-ghost" id="exCancel">إلغاء</button><button class="btn-main" id="exSave">حفظ</button></div>`);
+  $('#exCancel').addEventListener('click',closeSheet);
+  $('#exSave').addEventListener('click',async()=>{
+    const amt=num($('#exAmt').value); if(!amt) return toast('اكتب المبلغ');
+    const sh2=await ensureShift();
+    S.expenses=S.expenses||[];
+    S.expenses.push({id:uid(),at:Date.now(),amount:amt,note:($('#exNote').value||'').trim()||'مصروف',shift:sh2.id});
+    await dbPut('meta',{k:'expenses',v:S.expenses});
+    closeSheet(); renderShift(); renderReport(); toast('اتسجل المصروف');
+  });
+}
+$('#btnShiftExp').addEventListener('click',()=>expSheet());
 
 /* ---------- rotating thank-you line on the printed invoice ---------- */
 const THX=[
@@ -735,14 +899,14 @@ function printInvoice(sale){
   const w=window.open('','_blank');
   if(!w) return toast('المتصفح منع نافذة الطباعة');
   w.document.write('<!doctype html><html dir="rtl" lang="ar"><head><meta charset="utf-8"><title>فاتورة '+sale.no+'</title>'+
-  '<style>@page{margin:8mm}body{font-family:system-ui,Tahoma,"Noto Sans Arabic",Arial;color:#111;background:#EFEDE7;margin:0;padding:22px}'+
-  '.paper{background:#fff;max-width:340px;margin:0 auto;padding:22px 18px;border-radius:12px;box-shadow:0 8px 26px rgba(0,0,0,.12);font-size:13px}'+
+  '<style>@page{margin:8mm}body{font-family:system-ui,Tahoma,"Noto Sans Arabic",Arial;color:#111;background:#EFEDE7;margin:0;padding:24px}'+
+  '.paper{background:#fff;max-width:420px;margin:0 auto;padding:26px 22px;border-radius:12px;box-shadow:0 8px 26px rgba(0,0,0,.12);font-size:16px}'+
   '@media print{body{background:#fff;padding:0}.paper{box-shadow:none;border-radius:0;max-width:none;padding:0}}'+
-  '.head{text-align:center;border-bottom:2px solid #111;padding-bottom:8px;margin-bottom:10px}h1{font-size:19px;margin:0 0 4px;letter-spacing:.5px}'+
-  '.sub{font-size:11.5px;color:#444}table{width:100%;border-collapse:collapse}td{padding:6px 0;border-bottom:1px dashed #ccc;vertical-align:top}'+
-  'td.q{width:44px;text-align:center;color:#444}td.p{width:88px;text-align:left;font-weight:700}.m{font-size:11px;color:#666}'+
-  '.line{display:flex;justify-content:space-between;padding:6px 0;font-size:12.5px}.tot{font-size:17px;font-weight:800;text-align:center;margin:10px 0;padding-top:8px;border-top:2px solid #111}'+
-  '.thx{text-align:center;font-size:11.5px;color:#555;margin-top:10px}</style></head><body><div class="paper">'+invoiceHTML(sale)+'</div></body></html>');
+  '.head{text-align:center;border-bottom:3px solid #111;padding-bottom:10px;margin-bottom:12px}h1{font-size:30px;margin:0 0 6px;letter-spacing:1px}'+
+  '.sub{font-size:15px;color:#333;line-height:1.55}table{width:100%;border-collapse:collapse}td{padding:10px 0;border-bottom:1px dashed #bbb;vertical-align:top;font-size:16px}'+
+  'td.q{width:56px;text-align:center;color:#444;font-size:15px}td.p{width:112px;text-align:left;font-weight:800;white-space:nowrap}.m{font-size:14px;color:#555;margin-top:2px}'+
+  '.line{display:flex;justify-content:space-between;padding:9px 0;font-size:16px}.tot{font-size:24px;font-weight:800;text-align:center;margin:12px 0;padding-top:10px;border-top:3px solid #111}'+
+  '.thx{text-align:center;font-size:15px;color:#444;margin-top:14px}</style></head><body><div class="paper">'+invoiceHTML(sale)+'</div></body></html>');
   w.document.close(); w.focus();
   setTimeout(()=>{try{w.print();}catch(e){}},350);
 }
@@ -929,6 +1093,12 @@ function renderReport(){
   $('#repPieces').textContent=pieces;
   $('#repAvg').textContent=ts.length?money(rev/ts.length):money(0);
   $('#repSub').textContent='التقرير · '+fmtDate(Date.now());
+  const daySh=(S.shifts||[]).filter(x=>dayKey(x.start)===today);
+  const dSh=daySh.reduce((a,x)=>{const q=shiftStats(x);a.rev+=q.rev;a.exp+=q.exp;a.net+=q.net;return a;},{rev:0,exp:0,net:0});
+  $('#repShCount').textContent=daySh.length?daySh.length+' وردية':'مفيش ورديات';
+  $('#repShRev').textContent=money(dSh.rev);
+  $('#repShExp').textContent=dSh.exp?'-'+money(dSh.exp):money(0);
+  $('#repShNet').textContent=money(dSh.net);
   const byS={},byC={},byI={};
   ts.forEach(s=>s.lines.forEach(l=>{
     if(l.size) byS[l.size]=(byS[l.size]||0)+l.qty;
@@ -970,7 +1140,7 @@ $('#btnSaveSet').addEventListener('click',async()=>{
   await saveSettings(); renderAll(); toast('اتحفظ');
 });
 async function doExport(){
-  const data={app:'kashier',v:1,at:Date.now(),settings:S.settings,items:S.items,sales:S.sales};
+  const data={app:'kashier',v:1,at:Date.now(),settings:S.settings,items:S.items,sales:S.sales,shifts:S.shifts,expenses:S.expenses,closes:S.closes};
   const blob=new Blob([JSON.stringify(data,null,1)],{type:'application/json'});
   const a=document.createElement('a');
   a.href=URL.createObjectURL(blob);
@@ -995,6 +1165,9 @@ $('#fileImport').addEventListener('change',async e=>{
     for(const s of (data.sales||[])) await dbPut('sales',s);
     S.items=data.items; S.sales=(data.sales||[]).sort((a,b)=>b.at-a.at);
     if(data.settings){ S.settings=Object.assign({},DEF,data.settings); await saveSettings(); }
+    if(Array.isArray(data.shifts)){ S.shifts=data.shifts; await dbPut('meta',{k:'shifts',v:S.shifts}); }
+    if(Array.isArray(data.expenses)){ S.expenses=data.expenses; await dbPut('meta',{k:'expenses',v:S.expenses}); }
+    if(data.closes&&typeof data.closes==='object'){ S.closes=data.closes; await dbPut('meta',{k:'closes',v:S.closes}); }
     S.cart=[]; await saveCart(); renderAll(); toast('النسخة رجعت');
   }catch(err){ toast('الملف مش سليم'); }
   e.target.value='';
