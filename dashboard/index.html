@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
-<title>الداشبورد — BROZ KASHIER</title>
+<title>الداشبورد — BROZ TEAM</title>
 <meta name="description" content="داشبورد الأرباح ورأس المال">
 <meta name="theme-color" content="#0E6E62">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="BROZ KASHIER">
+<meta name="apple-mobile-web-app-title" content="BROZ TEAM">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 :root{
@@ -252,8 +252,8 @@ body{background:linear-gradient(180deg,#FAF8F4 0,#F5F3EE 260px) fixed}
 <main>
   <div id="dlock">
     <div class="lockbox">
-      <div class="logo"><img src="/logo.png" alt="BROZ KASHIER"></div>
-      <h1>BROZ KASHIER</h1>
+      <div class="logo"><img src="/logo.png" alt="BROZ TEAM"></div>
+      <h1>BROZ TEAM</h1>
       <p id="dlockMsg">ادخل كود الدخول للداشبورد</p>
       <div class="dots" id="ddots"></div>
       <div class="keypad" id="dkeypad">
@@ -267,8 +267,8 @@ body{background:linear-gradient(180deg,#FAF8F4 0,#F5F3EE 260px) fixed}
   </div>
   <div class="top">
     <div class="brand">
-      <div class="logo"><img src="/logo.png" alt="BROZ KASHIER"></div>
-      <div><h1>BROZ KASHIER</h1><p id="dashSub">الداشبورد</p></div>
+      <div class="logo"><img src="/logo.png" alt="BROZ TEAM"></div>
+      <div><h1>BROZ TEAM</h1><p id="dashSub">الداشبورد</p></div>
     </div>
     <a class="btn-soft" href="/" style="text-decoration:none;height:40px;padding:0 14px;font-size:13px">الكاشير</a>
   </div>
@@ -355,7 +355,7 @@ const $$=(s,r=document)=>Array.from(r.querySelectorAll(s));
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const num=n=>Math.round((Number(n)||0)*100)/100;
 const uid=()=>(crypto.randomUUID?crypto.randomUUID():'id'+Date.now()+Math.random().toString(16).slice(2));
-const DEF={shop:'BROZ KASHIER',cur:'ج.م',low:3,nextNo:1001};
+const DEF={shop:'BROZ TEAM',cur:'ج.م',low:3,nextNo:1001};
 const S={items:[],sales:[],settings:Object.assign({},DEF),expenses:[],closes:{},shifts:[]};
 const money=n=>num(n).toLocaleString('en-US',{maximumFractionDigits:2})+' '+(S.settings.cur||'ج.م');
 const dayKey=ts=>{const d=new Date(ts);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
