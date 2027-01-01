@@ -919,7 +919,7 @@ function printInvoice(sale){
 
 /* ---------- receipt ---------- */
 function receiptText(sale){
-  const L=[S.settings.shop||'فاتورة'];
+  const L=['BROZ'];
   L.push('فاتورة رقم '+sale.no);
   L.push(fmtDate(sale.at)+' — '+fmtTime(sale.at));
   L.push('');
@@ -932,7 +932,7 @@ function receiptText(sale){
   L.push('الإجمالي: '+money(sale.total));
   L.push('الدفع: '+(sale.pay==='wallet'?'محفظة':'كاش'));
   L.push('');
-  L.push('شكرًا لتعاملكم معانا');
+  L.push(thxLine(sale));
   return L.join('\n');
 }
 function waPhone(p){
