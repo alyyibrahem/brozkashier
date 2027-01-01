@@ -888,11 +888,13 @@ function invoiceHTML(sale){
     const meta=[l.size,l.color].filter(Boolean).join(' / ');
     return `<tr><td>${esc(l.name)}${meta?'<div class="m">'+esc(meta)+'</div>':''}</td><td class="q">×${l.qty}</td><td class="p">${money(num(l.price)*l.qty)}</td></tr>`;
   }).join('');
-  return `<div class="head"><h1>BROZ</h1><div class="sub">فاتورة رقم ${sale.no}</div><div class="sub">${fmtDate(sale.at)} — ${fmtTime(sale.at)}</div></div>
-    <table>${rows}</table>
-    ${sale.disc?`<div class="line"><span>خصم</span><b>-${money(sale.disc)}</b></div>`:''}
-    <div class="tot">الإجمالي: ${money(sale.total)}</div>
-    <div class="line"><span>الدفع</span><b>${sale.pay==='wallet'?'محفظة':'كاش'}</b></div>
+  return `<table><thead><tr><th colspan="3"><div class="head"><h1>BROZ</h1><div class="sub">فاتورة رقم ${sale.no}</div><div class="sub">${fmtDate(sale.at)} — ${fmtTime(sale.at)}</div></div></th></tr></thead>
+    <tbody>${rows}</tbody></table>
+    <div class="totals">
+      ${sale.disc?`<div class="line"><span>خصم</span><b>-${money(sale.disc)}</b></div>`:''}
+      <div class="tot">الإجمالي: ${money(sale.total)}</div>
+      <div class="line"><span>الدفع</span><b>${sale.pay==='wallet'?'محفظة':'كاش'}</b></div>
+    </div>
     <div class="thx">${thxLine(sale)}</div>`;
 }
 function printInvoice(sale){
@@ -906,7 +908,11 @@ function printInvoice(sale){
   '.sub{font-size:15px;color:#333;line-height:1.55}table{width:100%;border-collapse:collapse}td{padding:10px 0;border-bottom:1px dashed #bbb;vertical-align:top;font-size:16px}'+
   'td.q{width:56px;text-align:center;color:#444;font-size:15px}td.p{width:112px;text-align:left;font-weight:800;white-space:nowrap}.m{font-size:14px;color:#555;margin-top:2px}'+
   '.line{display:flex;justify-content:space-between;padding:9px 0;font-size:16px}.tot{font-size:24px;font-weight:800;text-align:center;margin:12px 0;padding-top:10px;border-top:3px solid #111}'+
-  '.thx{text-align:center;font-size:15px;color:#444;margin-top:14px}</style></head><body><div class="paper">'+invoiceHTML(sale)+'</div></body></html>');
+  '.thx{text-align:center;font-size:15px;color:#444;margin-top:14px}'+
+  'thead{display:table-header-group}th{padding:0;border:0;font-weight:inherit;text-align:right}'+
+  'tr{break-inside:avoid;page-break-inside:avoid}.totals{break-inside:avoid;page-break-inside:avoid}'+
+  'table{break-inside:auto}tbody{break-inside:auto}'+
+  '@media print{.head{padding-bottom:8px;margin-bottom:6px}}</style></head><body><div class="paper">'+invoiceHTML(sale)+'</div></body></html>');
   w.document.close(); w.focus();
   setTimeout(()=>{try{w.print();}catch(e){}},350);
 }
